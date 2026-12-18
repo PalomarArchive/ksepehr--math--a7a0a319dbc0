@@ -8,7 +8,7 @@ project:
     vertical compression and enlargement argument. Estimates for each proper subfamily
     let the proof close by induction. This is a Mathlib-only port of the single-file Lean
     proof submitted on 15 December 2026 by @ksepehr with OpenAI Codex.
-  authors: ["ksepehr"]
+  authors: ["Sepehr Karimi"]
   license: "Apache-2.0"
   responsible_maintainers: ["ksepehr"]
 classification:
