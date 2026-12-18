@@ -1,6 +1,8 @@
 # Erdős #509 · A disk cover of total radius at most two
 
-**Public submission by [@ksepehr](https://github.com/ksepehr), 15 December 2026**
+**15 December 2026 · [@ksepehr submitted the full Lean proof](https://github.com/lefttosolve2/open-math-agents/pull/298833)**
+
+Of the two Lean proofs compared here, **@ksepehr’s submission is first in the documented chronology**. [GitHub recorded the exact proof commit on December 15](https://api.github.com/repos/lefttosolve2/open-math-agents/actions/runs/49591792993). The [Leo Gao revision](https://github.com/Leo66Gao/solved-conjectures/commit/46901c328b59c6b9a35af777ed603137c5d5496d) reviewed by [Erdős Problem a Day](https://erdosproblemaday.com/submission/ffvz79) is dated December 16. [Compare the timestamps and their limits](#priority-evidence-for-the-public-lean-submission).
 
 Lean development by OpenAI Codex (GPT-6.3 Astra) under the submitter’s direction. The [source](original/proofs/Erdos509.erdos_509.lean) credits reused lemmas in place. The [original package](original/README.md) is preserved under its [Apache 2.0 license](original/LICENSE).
 
@@ -10,7 +12,7 @@ For every nonconstant monic complex polynomial, the closed set on which its abso
 
 ## Priority evidence for the public Lean submission
 
-**GitHub recorded the exact proof commit in a public pull request by 16:38:14 UTC on 15 December 2026.** That gives @ksepehr the earlier documented Lean submission in this comparison, **22 hours, 13 minutes and 47 seconds** before the timestamp on [Leo Gao’s cited Lean proof commit](https://github.com/Leo66Gao/solved-conjectures/commit/46901c328b59c6b9a35af777ed603137c5d5496d). The comparison concerns the two identified artifacts. It cannot establish private discovery dates, the earliest public disclosure by any party, or the absence of earlier versions.
+The GitHub workflow timestamp precedes Gao’s commit timestamp by **22 hours, 13 minutes and 47 seconds**. The comparison concerns the two identified artifacts. It cannot establish private discovery dates, the earliest public disclosure by any party, or the absence of earlier versions.
 
 | UTC in December 2026 | Evidence | What it establishes |
 |---|---|---|
