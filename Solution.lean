@@ -1,6 +1,8 @@
-import FormalConjectures.ErdosProblems.«509»
+module
 
-/-
+public import Mathlib
+
+/-!
 # Erdős 509. A disk cover with sum of radii at most two
 
 Prepared with Codex for @ksepehr. Reused results from the LTS Wiki are credited in place.
@@ -26,6 +28,8 @@ Main intermediate results in ECover include existence_proof, stable, attain,
 real_alternative, horizontal, strict_obj, local_gain, gain_step and improvement.
 The final theorem combines these results with induction on the number of pieces.
 -/
+
+@[expose] public section
 
 section
 
@@ -191,7 +195,7 @@ def ringLaw (c : ℂ) (h : ℝ) : Measure ℂ :=
 
 instance ringLaw_prob (c : ℂ) (h : ℝ) : IsProbabilityMeasure (ringLaw c h) where
   measure_univ := by
-    rw [ringLaw, Measure.smul_apply, Measure.map_apply (measurable_circleMap _ _)
+    rw [ringLaw, smul_apply, Measure.map_apply (measurable_circleMap _ _)
       MeasurableSet.univ, preimage_univ, Measure.restrict_apply MeasurableSet.univ,
       univ_inter, Real.volume_Ioc, sub_zero, smul_eq_mul]
     exact ENNReal.inv_mul_cancel (ENNReal.ofReal_pos.mpr two_pi_pos).ne' ENNReal.ofReal_ne_top
@@ -208,7 +212,7 @@ theorem ringLaw_sphere (c : ℂ) (h : ℝ) :
     ∀ᵐ z ∂ringLaw c h, z ∈ Metric.sphere c |h| := by
   rw [ae_iff]
   change ringLaw c h (Metric.sphere c |h|)ᶜ = 0
-  rw [ringLaw, Measure.smul_apply, Measure.map_apply
+  rw [ringLaw, smul_apply, Measure.map_apply
     (measurable_circleMap _ _) (show MeasurableSet (Metric.sphere c |h|)ᶜ from
       Metric.isClosed_sphere.measurableSet.compl)]
   have hz : circleMap c h ⁻¹' (Metric.sphere c |h|)ᶜ = ∅ := by
@@ -226,7 +230,7 @@ theorem ringLaw_bounded (c : ℂ) (h : ℝ) : ∃ R : ℝ, ∀ᵐ z ∂ringLaw c
 
 theorem ringLaw_na (c : ℂ) {h : ℝ} (hh : h ≠ 0) : NullSingletonClass (ringLaw c h) where
   measure_singleton z := by
-    rw [ringLaw, Measure.smul_apply,
+    rw [ringLaw, smul_apply,
       Measure.map_apply (measurable_circleMap _ _) (measurableSet_singleton z),
       Measure.restrict_apply ((measurable_circleMap _ _) (measurableSet_singleton z))]
     have hi : InjOn (circleMap c h) (Ioc 0 (2 * π)) := by
@@ -259,7 +263,7 @@ theorem ringLaw_log_integrable (c : ℂ) (h : ℝ) (a : ℂ) :
   have hm : Measurable (fun z : ℂ => log ‖z-a‖) := by fun_prop
   rw [integrable_map_measure hm.aestronglyMeasurable (measurable_circleMap _ _).aemeasurable]
   exact (intervalIntegrable_iff_integrableOn_Ioc_of_le two_pi_pos.le).mp
-    (circleIntegrable_log_norm_sub_const (a := a) (c := c) h)
+    (show CircleIntegrable (fun z : ℂ => log ‖z-a‖) c h by fun_prop)
 
 theorem ringLaw_log (c : ℂ) (hh : 0 < h) (a : ℂ) :
     (∫ z, log ‖z-a‖ ∂ringLaw c h) = cut h (c-a) := by
@@ -651,7 +655,7 @@ theorem family_pack {c : Set ℂ → ℝ} (hc : ∀ S, 0 < c S) (h : Alternative
       Fintype.card ι = n → ∀ A : ι → Set ℂ, (∀ i, Piece (A i)) →
        Nonempty (Pack (⋃ i, A i) (c (⋃ i, A i))) := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro ι fin ne hn A hA
       rcases h ι A hA with hor | hsplit
       · exact onePack (hc _) hor
@@ -670,8 +674,9 @@ theorem family_pack {c : Set ℂ → ℝ} (hc : ∀ S, 0 < c S) (h : Alternative
 lemma finite_cover (S : Set ℂ) (ι : Type) [Fintype ι] (c : ι → ℂ) (r : ι → ℝ)
     (hpos : ∀ i, 0 < r i) (hsum : ∑ i, r i ≤ 2)
     (hcover : ∀ z ∈ S, ∃ i, ‖z - c i‖ ≤ r i) :
-    ∃ κ : Type, Nonempty (Erdos509.BoundedDiscCover S 2 κ) := by
-  refine ⟨ι, ⟨⟨c, r, ?_, (hasSum_fintype r).summable, ?_, hpos⟩⟩⟩
+    ∃ (κ : Type) (a : κ → ℂ) (b : κ → ℝ), Finite κ ∧ (∀ i, 0 < b i) ∧
+      S ⊆ ⋃ i, Metric.closedBall (a i) (b i) ∧ Summable b ∧ (∑' i, b i) ≤ 2 := by
+  refine ⟨ι, c, r, inferInstance, hpos, ?_, (hasSum_fintype r).summable, ?_⟩
   · intro z hz
     obtain ⟨i, hi⟩ := hcover z hz
     exact Set.mem_iUnion.mpr ⟨i, by simpa [Metric.mem_closedBall, dist_eq_norm] using hi⟩
@@ -680,7 +685,10 @@ lemma finite_cover (S : Set ℂ) (ι : Type) [Fintype ι] (c : ι → ℂ) (r : 
 theorem poly_from_alternative {c : Set ℂ → ℝ} (hc : ∀ S, 0 < c S)
     (h : Alternative c) (hcert : ∀ K, Family K →
       ∃ μ U M, Cert K μ U M ∧ (∀ᵐ z ∂μ, z ∈ frontier K) ∧ c K = Real.exp M) :
-    type_of% @Erdos509.erdos_509 := by
+    ∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →
+    ∃ (ι : Type) (c : ι → ℂ) (r : ι → ℝ), Finite ι ∧ (∀ i, 0 < r i) ∧
+      {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i) ∧
+      Summable r ∧ (∑' i, r i) ≤ 2 := by
   intro p hp hn
   have hK := poly_family p hp (Nat.pos_of_ne_zero hn)
   obtain ⟨μ,U,M,hμ,hbd,he⟩ := hcert _ hK
@@ -799,7 +807,10 @@ theorem cap_mono (ex : Existence) (hk : Family K) (hl : Family L) (hs : K ⊆ L)
   obtain ⟨ν,V,d⟩ := hl.cert ex
   exact Real.exp_le_exp.mpr (level_le c d hs)
 
-theorem poly_reduction (ex : Existence) (h : Alternative cap) : type_of% @Erdos509.erdos_509 := by
+theorem poly_reduction (ex : Existence) (h : Alternative cap) : ∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →
+    ∃ (ι : Type) (c : ι → ℂ) (r : ι → ℝ), Finite ι ∧ (∀ i, 0 < r i) ∧
+      {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i) ∧
+      Summable r ∧ (∑' i, r i) ≤ 2 := by
   apply poly_from_alternative cap_pos h
   intro K hK
   obtain ⟨μ,U,c⟩ := hK.cert ex
@@ -869,7 +880,7 @@ theorem bound_cont_on {X : Type*} [TopologicalSpace X] {S : Set X}
 theorem continuousOn_laws_int (hK : IsCompact K) {f : ℂ → ℝ} (hf : Continuous f) :
     ContinuousOn (fun μ : ProbabilityMeasure ℂ => ∫ z, f z ∂(μ : Measure ℂ)) (laws K) := by
   obtain ⟨g,hg⟩ := bound_cont_on hK hf
-  apply (ProbabilityMeasure.continuous_integral_boundedContinuousFunction g).continuousOn.congr
+  apply (ProbabilityMeasure.continuous_integral g).continuousOn.congr
   intro μ hμ
   exact integral_congr_ae ((show ∀ᵐ z ∂(μ : Measure ℂ), z ∈ K from hμ).mono
     fun z hz => (hg z hz).symm)
@@ -881,7 +892,7 @@ theorem continuousOn_laws_prod_int (hK : IsCompact K) {f : ℂ × ℂ → ℝ}
   obtain ⟨g,hg⟩ := bound_cont_on (hK.prod hK) hf
   have hc : Continuous (fun μ : ProbabilityMeasure ℂ => μ.prod μ) :=
     ProbabilityMeasure.continuous_prod.comp (continuous_id.prodMk continuous_id)
-  apply ((ProbabilityMeasure.continuous_integral_boundedContinuousFunction g).comp hc
+  apply ((ProbabilityMeasure.continuous_integral g).comp hc
     ).continuousOn.congr
   intro μ hμ
   have hm : ∀ᵐ z ∂(μ : Measure ℂ), z ∈ K := hμ
@@ -931,7 +942,7 @@ def spike (μ : Measure ℂ) (x : ℂ) (t : ℝ) : Measure ℂ :=
 theorem spike_prob [IsProbabilityMeasure μ] (x : ℂ) (ht : t ∈ Icc (0 : ℝ) 1) :
     IsProbabilityMeasure (spike μ x t) where
   measure_univ := by
-    simp only [spike, Measure.add_apply, Measure.smul_apply, measure_univ, smul_eq_mul,
+    simp only [spike, add_apply, smul_apply, measure_univ, smul_eq_mul,
       mul_one, ← ENNReal.ofReal_add (sub_nonneg.mpr ht.2) ht.1, sub_add_cancel,
       ENNReal.ofReal_one]
 
@@ -2067,7 +2078,7 @@ theorem real_alternative (ex : Existence) (st : Stability) (hor : Horizontal) (i
       Cert (⋃ i, A i) μ U (level (⋃ i, A i)) →
       2 * cap (⋃ i, A i) < (cen μ).re → Split A cap (cap (⋃ i, A i)) := by
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro ι fi ne A μ U hn ha hz c hd
       have hd' : 0 < (cen μ).re := (mul_pos zero_lt_two (cap_pos _)).trans hd
       have hc : Feasible A (cen μ).re A :=
@@ -3112,7 +3123,7 @@ theorem Cert.move (c : Cert K μ U M) (hk : IsCompact K) (hv : ‖v‖ = 1) (a :
   let := c.prob
   let := c.na
   have he := ae_image hk c.onK (cont_motion v a)
-  refine ⟨⟨Measure.isProbabilityMeasure_map (cont_motion v a).measurable.aemeasurable,
+  refine ⟨⟨inferInstance,
     bounded_of_law (hk.image (cont_motion v a)) he, ?_,c.cont.comp (by fun_prop),
     null_map (cont_motion v a) (motion_inj hv a)⟩, he, ?_, fun _ => c.low _⟩
   · apply Metric.tendstoUniformly_iff.mpr
@@ -3182,7 +3193,10 @@ theorem directional (hr : RealAlternative) : Alternative cap := by
     rw [Block,Block,image_iUnion]
   rw [hbs,cap,cap,motion_level (family_block hA hS.1) hv]
 
-theorem reduction (hor : Horizontal) (imp : Improvement) : type_of% @Erdos509.erdos_509 :=
+theorem reduction (hor : Horizontal) (imp : Improvement) : ∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →
+    ∃ (ι : Type) (c : ι → ℂ) (r : ι → ℝ), Finite ι ∧ (∀ i, 0 < r i) ∧
+      {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i) ∧
+      Summable r ∧ (∑' i, r i) ≤ 2 :=
   poly_reduction existence_proof (directional (real_alternative existence_proof stable hor imp))
 
 end ECover
@@ -3527,7 +3541,10 @@ theorem horizontal : Horizontal := by
     exact axis_length (hA i) (hr' i)
   exact le_of_mul_le_mul_left (hsum.trans hlen) (by norm_num)
 
-theorem reduction_one (imp : Improvement) : type_of% @Erdos509.erdos_509 :=
+theorem reduction_one (imp : Improvement) : ∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →
+    ∃ (ι : Type) (c : ι → ℂ) (r : ι → ℝ), Finite ι ∧ (∀ i, 0 < r i) ∧
+      {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i) ∧
+      Summable r ∧ (∑' i, r i) ≤ 2 :=
   reduction horizontal imp
 
 end ECover
@@ -3697,7 +3714,6 @@ theorem press_regular (r : Regular μ U) (h0 : 0 ≤ t) (ht : t ≤ 1/2) :
       ∀ z, S (press t z) = U z + ∫ w, loss t (z-w) ∂μ := by
   let := r.prob
   let := r.na
-  let := Measure.isProbabilityMeasure_map (μ := μ) (cont_press t).measurable.aemeasurable
   let f := Function.surjInv (press_onto ht)
   let S := fun x => U (f x) + ∫ w, loss t (f x - w) ∂μ
   have he (z : ℂ) : S (press t z) = U z + ∫ w, loss t (z-w) ∂μ := by
@@ -4439,7 +4455,7 @@ theorem block_trial (ha : ∀ i, Piece (A i)) (hd : Apart A)
   let X := Block A J
   let Y := Block A Jᶜ
   have hx : IsClosed X := (family_block ha hJ.1).compact.isClosed
-  have hy : IsClosed Y := (family_block ha hJ.2).compact.isClosed
+  have hy : IsClosed Y := (family_block ha (show (Jᶜ : Set _).Nonempty from hJ.2)).compact.isClosed
   have hdis : Disjoint X Y := by
     rw [disjoint_left]
     intro z h h'
@@ -5844,12 +5860,22 @@ theorem improvement : Improvement := by
   exact ⟨b.B,⟨b.pieces,hz',b.drop.le,fun J hJ => hs ⟨J,hJ⟩ b,
     b.ω,b.W,b.cert,b.center.ge⟩,b.drop⟩
 
-theorem covering : type_of% @Erdos509.erdos_509 := reduction_one improvement
+theorem covering : ∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →
+    ∃ (ι : Type) (c : ι → ℂ) (r : ι → ℝ), Finite ι ∧ (∀ i, 0 < r i) ∧
+      {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i) ∧
+      Summable r ∧ (∑' i, r i) ≤ 2 := reduction_one improvement
 
 end ECover
 end
 
 end
 
-theorem OMA.solution : type_of% @Erdos509.erdos_509 := by
+/-- Erdős problem 509. For a complex polynomial of positive degree with
+leading coefficient one, the whole closed unit sublevel admits a finite
+cover by closed disks with positive radii whose sum is at most two. -/
+theorem Erdos509.disk_cover :
+    ∀ f : Polynomial ℂ, f.Monic → f.natDegree ≠ 0 →
+    ∃ (ι : Type) (c : ι → ℂ) (r : ι → ℝ), Finite ι ∧ (∀ i, 0 < r i) ∧
+      {z : ℂ | ‖f.eval z‖ ≤ 1} ⊆ ⋃ i, Metric.closedBall (c i) (r i) ∧
+      Summable r ∧ (∑' i, r i) ≤ 2 := by
   exact ECover.covering

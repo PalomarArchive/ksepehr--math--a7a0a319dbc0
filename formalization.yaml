@@ -1,0 +1,91 @@
+version: "v0.4"
+project:
+  name: "Erdős 509 — covering polynomial lemniscates by disks with total radius at most two"
+  description: >-
+    Every nonconstant monic complex polynomial admits a finite cover of its closed unit
+    sublevel set by closed disks of positive radii summing to at most two. This includes
+    disconnected sets. A constrained extremal problem for logarithmic capacity leads to a
+    vertical compression and enlargement argument. Estimates for each proper subfamily
+    let the proof close by induction. This is a Mathlib-only port of the single-file Lean
+    proof submitted on 15 December 2026 by @ksepehr with OpenAI Codex.
+  authors: ["ksepehr"]
+  license: "Apache-2.0"
+  responsible_maintainers: ["ksepehr"]
+classification:
+  arxiv: ["math.CV"]
+  msc2020: ["30C10", "31A15"]
+sources:
+  - title: "Erdős 509. A disk cover with sum of radii at most two"
+    authors: ["ksepehr"]
+    type: other
+    id: "https://github.com/ksepehr/open-math-agents/blob/20df56514ddfece41847a827cc3bfc15aedffc86/proofs/Erdos509.erdos_509.lean"
+    relationship: adapts
+    license: Apache-2.0
+    note: >-
+      Earlier Lean source of the same argument, submitted in Left to Solve PR 298833.
+      The present project includes the entire adapted proof. It uses an explicit finite family
+      in place of the original structure and preserves the inline credits to reused results.
+  - title: "Some unsolved problems, IV.1, page 246 (1961)"
+    authors: ["Paul Erdős"]
+    location: "https://users.renyi.hu/~p_erdos/1961-22.pdf#page=26"
+    relationship: background
+    note: "Historical problem. The endpoint formalized here is the non-strict bound in the contemporary catalogue."
+  - title: "Erdős problem 509"
+    location: "https://www.erdosproblems.com/509"
+    relationship: background
+    note: "The disk interpretation includes the interior. The catalogue asks for total radius at most two."
+  - title: "Formal Conjectures, Erdos509.erdos_509"
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/509.lean#L79-L86"
+    relationship: background
+    license: Apache-2.0
+    note: "Target of the original proof. This version states the covering conditions directly."
+related_formalizations:
+  - id: "https://github.com/ksepehr/open-math-agents/commit/20df56514ddfece41847a827cc3bfc15aedffc86"
+    relationship: adapts
+    note: "Same research project. See sources for the exact Lean file."
+  - id: "https://github.com/Leo66Gao/solved-conjectures/commit/46901c328b59c6b9a35af777ed603137c5d5496d"
+    relationship: other
+    note: "Contemporaneous argument by Leo Gao and AI agents using a separating line. Its disk count and sharpness results are outside this submission."
+  - id: "https://github.com/ZENUE12/erdos-509-palomar"
+    relationship: other
+    note: "Another development addressing a strict version. No reliance on it."
+status:
+  scope: >-
+    The positive-degree monic polynomial problem over the complex numbers, with
+    a finite family of positive-radius closed disks of total radius at most two.
+    No degree-dependent bound on the number of disks, strict endpoint, equality
+    classification or sharpness claim is part of the submitted theorem.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6.3 Astra"]
+      framework: "OpenAI Codex"
+      tool_setup: "AI agents developed the mathematical argument and Lean proof and tested it with the Lean kernel and the Left to Solve statement guard."
+      prompting_notes: "The human maintainer directed the research effort and requested publication and verification."
+    - method: agent
+      models: ["OpenAI Codex"]
+      framework: "OpenAI Codex"
+      tool_setup: "Ported the proof to module syntax, adapted the theorem interface, prepared metadata and ran local checks."
+  spend_usd: "not tracked"
+  notes: "The human maintainer set the goals and directed submission. The mathematical derivation, implementation, proof guidance and technical checks were performed by AI agents. Source annotations retain attribution of helper lemmas."
+fidelity:
+  divergences: >-
+    Finite indexing is explicit. The pinned statement allows any indexing type.
+    A finite witness with these centers and radii supplies all fields of BoundedDiscCover.
+    The closed sublevel, signs of radii, summability and non-strict bound are unchanged.
+review:
+  status: self-assessed
+  reviewers: []
+  notes: "The source was replayed locally on Lean 4.33.1 against Formal Conjectures. This port is for separate checking. No external human review or priority ruling is claimed."
+alignment:
+  namespace: "Erdos509"
+  statements:
+    - source: "Erdos509.erdos_509 at Formal Conjectures 9097e2f90e66"
+      lean: "Erdos509.disk_cover"
+      module: "Solution"
+      status: adapted
+      note: "The finite cover in the original proof is returned directly with all cover obligations explicit."
+acknowledgements: "Mathlib and Formal Conjectures contributors, and Left to Solve contributors whose lemmas are cited at the point of use."
