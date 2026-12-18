@@ -2,6 +2,14 @@ module
 
 public import Mathlib
 
+-- SPDX-License-Identifier: Apache-2.0
+-- Adapted from the December 15 proof for Lean 4.37.1 with new imports,
+-- module headers, library calls and an explicit finite cover statement.
+-- Portions copyright 2026 Guillaume Baud and the Left to Solve contributors.
+-- Original statement copyright The Formal Conjectures Authors.
+-- Unit-circle lemmas copyright (c) 2026 The LeanProofs contributors.
+-- See NOTICE for upstream credits and the links beside each reused lemma.
+
 /-!
 # Erdős 509. A disk cover with sum of radii at most two
 
@@ -671,6 +679,7 @@ theorem family_pack {c : Set ℂ → ℝ} (hc : ∀ S, 0 < c S) (h : Alternative
   exact go _ ι rfl A hA
 
 -- Source: https://github.com/lefttosolve2/open-math-agents/blob/ed5baad274ffe710547ffe3ccd035f75848576f0/reductions/Erdos509.erdos_509.R2.lean#L182-L190 (via LTS Wiki)
+-- Upstream credit: @jangsa
 lemma finite_cover (S : Set ℂ) (ι : Type) [Fintype ι] (c : ι → ℂ) (r : ι → ℝ)
     (hpos : ∀ i, 0 < r i) (hsum : ∑ i, r i ≤ 2)
     (hcover : ∀ z ∈ S, ∃ i, ‖z - c i‖ ≤ r i) :

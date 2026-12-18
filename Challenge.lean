@@ -2,6 +2,11 @@ module
 
 public import Mathlib
 
+-- SPDX-License-Identifier: Apache-2.0
+-- Original statement copyright The Formal Conjectures Authors.
+-- Adapted for this project by requiring a finite index type and spelling out
+-- the cover conditions directly. See NOTICE for the original source.
+
 /-!
 # A disk cover for polynomial lemniscates
 
