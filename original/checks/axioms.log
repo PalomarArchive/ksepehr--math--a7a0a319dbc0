@@ -1,0 +1,14 @@
+CompleteAudit.lean:30:0: warning: This file has no module docstring (`/-! ... -/`). Add one after the imports to document the file.
+
+Note: This linter can be disabled with `set_option linter.style.moduleDocstring false`
+'ECover.existence_proof' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.stable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.real_alternative' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.horizontal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.strict_obj' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.local_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.gain_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ECover.improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+time(s) 20.48 user 18.38 sys 2.10 peak(MiB) 6336.62
