@@ -32,13 +32,13 @@ sources:
     note: "Historical problem. The endpoint formalized here is the non-strict bound in the contemporary catalogue."
   - title: "Erdős problem 509"
     location: "https://www.erdosproblems.com/509"
-    relationship: background
+    relationship: formalizes
     note: "The disk interpretation includes the interior. The catalogue asks for total radius at most two."
   - title: "Formal Conjectures, Erdos509.erdos_509"
     id: "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/509.lean#L79-L86"
-    relationship: background
+    relationship: adapts
     license: Apache-2.0
-    note: "Target of the original proof. This version states the covering conditions directly."
+    note: "The original statement allows a general index type. This version requires a finite witness and states the covering conditions directly."
 related_formalizations:
   - id: "https://github.com/ksepehr/open-math-agents/commit/20df56514ddfece41847a827cc3bfc15aedffc86"
     relationship: adapts
